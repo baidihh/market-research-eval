@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>商品匹配评测平台 · 产品演示</title>
-  <link rel="stylesheet" href="/workbench-theme/yunshan-workbench-page.css">
-  <script src="/workbench-theme/yunshan-theme-bridge.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -23,7 +21,7 @@
     </div>
     <div class="header-right">
       <span class="pill pill-ok"><i class="dot"></i>演示环境</span>
-      <span class="pill">数据已脱敏</span>
+      <span class="pill">全部数据虚构</span>
     </div>
   </header>
 
@@ -36,8 +34,8 @@
         <button class="nav-item active" data-tab="overview">概览</button>
 
         <div class="nav-group">数据集</div>
-        <button class="nav-item" data-tab="datasets">评测集<span class="count">3</span></button>
-        <button class="nav-item" data-tab="versions">规则版本<span class="count">6</span></button>
+        <button class="nav-item" data-tab="datasets">评测集<span class="count">5</span></button>
+        <button class="nav-item" data-tab="versions">规则版本<span class="count">4</span></button>
 
         <div class="nav-group">评测</div>
         <button class="nav-item" data-tab="run">评测结果</button>
@@ -61,7 +59,7 @@
           <div class="hero-tag">匹配质量工程 · 评测基础设施</div>
           <h1>为 AI 匹配能力<br>建立可度量的标尺</h1>
           <p class="hero-sub">
-            真实流量回放 · 冻结评测集 · 版本化引擎 · 可比性门禁。<br>
+            分层抽样 · 冻结评测集 · 同 OCR 对照 · 可比性门禁。<br>
             把「这张图该配哪个商品」的匹配质量，从主观判断变成可复现的证据。
           </p>
           <div class="hero-actions">
@@ -69,23 +67,28 @@
             <button class="btn" data-goto="method">了解评测口径</button>
           </div>
           <div class="stats">
-            <div class="stat"><b>3</b><span>套评测集<br>1 调参 + 2 留出</span></div>
-            <div class="stat"><b>6</b><span>个规则版本<br>全部可回放</span></div>
-            <div class="stat"><b>4</b><span>项核心指标<br>先看误绑</span></div>
-            <div class="stat"><b>100%</b><span>逐条可追溯<br>差异可归因</span></div>
+            <div class="stat"><b>5</b><span>套评测集<br>2 调参 + 2 留出 + 1 新城市</span></div>
+            <div class="stat"><b>200</b><span>个共同配对<br>5 × 40 · 同一 OCR 快照</span></div>
+            <div class="stat"><b>+2.0pp</b><span>五集平均档位准确率<br>同时报告回退与误绑</span></div>
+            <div class="stat"><b>8 / 4</b><span>修正 / 回退<br>逐条差异可追溯</span></div>
           </div>
+        </div>
+
+        <div class="example-strip">
+          <div class="example-label">先看一个例子</div>
+          <p>一张竞对截图写着「生姜 500g」，系统要判断它能否绑定内部的「老姜 · 带泥 · 500g」。<b>不绑定只是少一条结果，绑错却会把竞对价格写到错误商品上。</b>所以评测同时看准确率、错 SKU、错包规和拒绝原因。</p>
         </div>
 
         <div class="section-head">
           <h2>一次评测的闭环</h2>
-          <p>从真实样本到可归因结论，每一步都可复现。</p>
+          <p>从评测样本到可归因结论，每一步都可复现。</p>
         </div>
 
         <div class="flow">
           <div class="flow-step">
             <div class="flow-idx">1</div>
-            <div class="flow-t">真实样本回放</div>
-            <div class="flow-s">线上市调记录，原样进评测</div>
+            <div class="flow-t">分层抽样回放</div>
+            <div class="flow-s">按城市、日期、品类构建样本</div>
           </div>
           <div class="flow-arrow"></div>
           <div class="flow-step">
@@ -111,7 +114,7 @@
           <div class="card cap-card">
             <div class="cap-ico">集</div>
             <h3>评测集管理</h3>
-            <p>调参集与留出集分离；快照冻结后，商品库怎么变都不影响历史回放。</p>
+            <p>按品类配额抽样、同款去重、跨集排除重叠；调参集与换城市/换日期留出集分离。</p>
           </div>
           <div class="card cap-card">
             <div class="cap-ico">版</div>
@@ -168,51 +171,20 @@
           <p class="hint">商品池、图片、标注三件套一起冻结成快照。之后商品库怎么变，都不影响回放。</p>
         </div>
 
-        <div class="grid-3">
-          <div class="card ds-card active" data-ds="ds-param">
-            <div class="ds-head">
-              <span class="tag tag-blue">调参集</span>
-              <span class="ds-ver">v2</span>
-            </div>
-            <h3>华东 A 城 · 蔬菜分层</h3>
-            <div class="ds-meta">2026-11-10 · 单城市 · class1 分层</div>
-            <div class="ds-nums">
-              <div><b>40</b><span>商品</span></div>
-              <div><b>40</b><span>图片</span></div>
-              <div><b>40</b><span>标注对</span></div>
-            </div>
-            <div class="ds-foot"><span class="frozen">● 已冻结</span><span>同名再存自动 +1 版</span></div>
-          </div>
+        <div class="grid-3 dataset-grid" id="dataset-cards"></div>
 
-          <div class="card ds-card" data-ds="ds-hold1">
-            <div class="ds-head">
-              <span class="tag tag-purple">留出集</span>
-              <span class="ds-ver">v1</span>
-            </div>
-            <h3>华南 B 城 · 全品类随机</h3>
-            <div class="ds-meta">2026-11-10 · 换城市 · 多平台混存</div>
-            <div class="ds-nums">
-              <div><b>40</b><span>商品</span></div>
-              <div><b>40</b><span>图片</span></div>
-              <div><b>40</b><span>标注对</span></div>
-            </div>
-            <div class="ds-foot"><span class="frozen">● 已冻结</span><span>与调参集零重叠</span></div>
+        <div class="card sampling-card">
+          <div class="card-head">
+            <h3>样本怎么挑，才不会只修好一个城市</h3>
+            <span class="mini-tag">固定种子 · 同款去重 · 跨集排除重叠</span>
           </div>
-
-          <div class="card ds-card" data-ds="ds-hold2">
-            <div class="ds-head">
-              <span class="tag tag-purple">留出集</span>
-              <span class="ds-ver">v1</span>
-            </div>
-            <h3>华东 A 城 · 换日期</h3>
-            <div class="ds-meta">2026-11-09 · 同城异日 · 全品类分层</div>
-            <div class="ds-nums">
-              <div><b>40</b><span>商品</span></div>
-              <div><b>40</b><span>图片</span></div>
-              <div><b>40</b><span>标注对</span></div>
-            </div>
-            <div class="ds-foot"><span class="frozen">● 已冻结</span><span>验证时间漂移</span></div>
+          <div class="sampling-steps">
+            <div><b>01</b><span>按城市 + 日期取市调记录，丢弃无图样本</span></div>
+            <div><b>02</b><span>每个 SSU 只保留最新一张有图记录，避免同款重复</span></div>
+            <div><b>03</b><span>按一级品类配额抽样，每类至少 1 条，其余按占比分配</span></div>
+            <div><b>04</b><span>排除其他集用过的 SSU；一图一商品，不做 N×N 配对</span></div>
           </div>
+          <p class="sampling-note">真值来源：市调记录中的原始商品关联，属于业务弱标注；支持人工修正与变更审计，但不等于独立多人标注。负样本、不可判断图和标注一致性抽检需另行补充。</p>
         </div>
 
         <div class="card">
@@ -225,7 +197,7 @@
               <thead>
                 <tr>
                   <th style="width:64px">截图</th>
-                  <th>商品（商品库原名）</th>
+                  <th>商品名称（虚构）</th>
                   <th>SKU / 包规档</th>
                   <th>销售单位</th>
                   <th>竞对平台</th>
@@ -302,7 +274,7 @@
           </div>
           <div class="table-foot">
             <span>共 40 条 · 当前展示前 8 条</span>
-            <span class="muted">截图均为示意，已脱敏</span>
+            <span class="muted">截图与商品均为虚构示意</span>
           </div>
         </div>
       </section>
@@ -326,7 +298,7 @@
                   <span class="tl-date">2026-11-13</span>
                 </div>
                 <p>标题定位改为「字典命中行」：逐行扫通用名字典，过滤推荐位与描述行，取最上方命中行整行作文本。</p>
-                <div class="tl-meta"><span>指纹 <code>9f3c2a…</code></span><span>5 集平均 83.5%</span></div>
+                <div class="tl-meta"><span>指纹 <code>9f3c2a…</code></span><span>5 集平均 82.0%</span></div>
               </div>
             </div>
             <div class="tl-item">
@@ -337,7 +309,7 @@
                   <span class="tl-date">2026-11-11</span>
                 </div>
                 <p>修正近似匹配：由最长公共子串改为最长公共子序列；补词内品级切分与属性后缀。</p>
-                <div class="tl-meta"><span>指纹 <code>4b81de…</code></span><span>5 集平均 81.5%</span></div>
+                <div class="tl-meta"><span>指纹 <code>4b81de…</code></span><span>5 集平均 80.0%</span></div>
               </div>
             </div>
             <div class="tl-item">
@@ -348,7 +320,7 @@
                   <span class="tl-date">2026-11-10</span>
                 </div>
                 <p>候选池感知标题定位、括号别名；调参集提升明显，但留出集暴露过拟合。</p>
-                <div class="tl-meta"><span>指纹 <code>c1a9f0…</code></span><span>5 集平均 70.0%</span></div>
+                <div class="tl-meta"><span>指纹 <code>c1a9f0…</code></span><span>调参集 90.0% / 90.0%</span><span>留出集 70.0% / 67.5%</span></div>
               </div>
             </div>
             <div class="tl-item">
@@ -401,7 +373,7 @@
               <div class="run-sub">
                 <span>crm-v9</span><i>·</i>
                 <span>评测集「华南 B 城 · 全品类随机 v1」</span><i>·</i>
-                <span>复用识别历史：关</span>
+                <span>复用同一 OCR 快照：开</span>
               </div>
             </div>
             <div class="run-actions">
@@ -414,57 +386,29 @@
           </div>
           <div class="run-foot">
             <span id="run-state"><span class="dot dot-ok"></span>已完成 · 40 / 40</span>
-            <span class="muted">代码指纹 9f3c2a… · 平均耗时 1.8s / 张</span>
+            <span class="muted">演示代码指纹 9f3c2a… · 40 条均复用同一 OCR 结果</span>
           </div>
         </div>
 
-        <div class="metrics">
-          <div class="metric">
-            <div class="metric-label">档位准确率</div>
-            <div class="metric-value">76.3<span>%</span></div>
-            <div class="metric-delta up">+3.8pp vs v8</div>
-          </div>
-          <div class="metric">
-            <div class="metric-label">SKU 准确率</div>
-            <div class="metric-value">81.5<span>%</span></div>
-            <div class="metric-delta up">+4.0pp vs v8</div>
-          </div>
-          <div class="metric">
-            <div class="metric-label">绑定率</div>
-            <div class="metric-value">88.7<span>%</span></div>
-            <div class="metric-delta up">+3.7pp vs v8</div>
-          </div>
-          <div class="metric metric-warn">
-            <div class="metric-label">误绑数</div>
-            <div class="metric-value">3<span> 条</span></div>
-            <div class="metric-delta down">−3 vs v8</div>
-          </div>
+        <div class="metrics" id="run-metrics"></div>
+
+        <div class="decision-strip">
+          <div><span class="decision-k">本批结论</span><b>收益与回退并存，需结合五集判断</b></div>
+          <p>档位准确率 +5.0pp，但有 1 条历史正确样本回退；错 SKU 误绑保持 1 条，没有靠“更敢绑”换收益。</p>
+          <button class="btn btn-sm" data-goto="compare">看五集与上线建议</button>
         </div>
 
         <div class="grid-2">
           <div class="card">
-            <div class="card-head"><h3>拒绝原因分布</h3><span class="mini-tag">未绑定 4 条</span></div>
-            <div class="bars">
-              <div class="bar-row"><span class="bar-label">低于阈值</span><div class="bar-track"><div class="bar-fill" style="width:50%"></div></div><b>2</b></div>
-              <div class="bar-row"><span class="bar-label">候选被占用</span><div class="bar-track"><div class="bar-fill bar-purple" style="width:25%"></div></div><b>1</b></div>
-              <div class="bar-row"><span class="bar-label">并列</span><div class="bar-track"><div class="bar-fill bar-orange" style="width:25%"></div></div><b>1</b></div>
-              <div class="bar-row"><span class="bar-label">无候选</span><div class="bar-track"><div class="bar-fill bar-gray" style="width:0%"></div></div><b>0</b></div>
-            </div>
+            <div class="card-head"><h3>未绑定原因</h3><span class="mini-tag" id="reject-total"></span></div>
+            <div class="bars" id="reject-bars"></div>
+            <p class="card-footnote">拒绝原因只统计未绑定样本；误绑到其他 SKU 属于已绑定，不计入这里。</p>
           </div>
 
           <div class="card">
-            <div class="card-head"><h3>混淆矩阵</h3><span class="mini-tag">全正样本</span></div>
-            <div class="matrix">
-              <div></div>
-              <div class="mh">结果正确</div>
-              <div class="mh">结果错误</div>
-              <div class="mh mh-row">已绑定</div>
-              <div class="mc ok"><b>33</b><span>正确绑定</span></div>
-              <div class="mc bad"><b>3</b><span>误绑</span></div>
-              <div class="mh mh-row">未绑定</div>
-              <div class="mc"><b>0</b><span>正确拒绝</span></div>
-              <div class="mc"><b>4</b><span>应绑未绑</span></div>
-            </div>
+            <div class="card-head"><h3>40 条结果去向</h3><span class="mini-tag">互斥拆解 · 非 TP/FP 矩阵</span></div>
+            <div class="outcome-grid" id="outcome-grid"></div>
+            <p class="card-footnote">全正样本集里，“错 SKU”和“应绑未绑”都属于未完全绑对；不要把它们直接画成 FP/FN。TP/FP/TN/FN 必须另按“是否应绑定”的标注口径计算。</p>
           </div>
         </div>
 
@@ -482,106 +426,15 @@
                   <th>预测商品</th>
                   <th>判定</th>
                   <th>识别标题</th>
-                  <th>来源</th>
-                  <th>耗时</th>
+                  <th>OCR 来源</th>
+                  <th>结果留档</th>
                 </tr>
               </thead>
-              <tbody id="detail-body">
-                <tr class="clickable">
-                  <td><div class="mini-shot" data-img="cucumber" title="点击查看截图"><span>🥒</span></div></td>
-                  <td>黄瓜 <span class="sub">普通灰条 · 500g</span></td>
-                  <td>黄瓜 <span class="sub">普通灰条 · 500g</span></td>
-                  <td><span class="tag tag-green">正确</span></td>
-                  <td>黄瓜 约500g</td>
-                  <td><span class="src src-live">实时</span></td>
-                  <td>1.6s</td>
-                </tr>
-                <tr class="clickable">
-                  <td><div class="mini-shot" data-img="lettuce" title="点击查看截图"><span>🥬</span></div></td>
-                  <td>圆生菜 <span class="sub">约 400g</span></td>
-                  <td>圆生菜 <span class="sub">约 400g</span></td>
-                  <td><span class="tag tag-green">正确</span></td>
-                  <td>优质圆生菜 400g±</td>
-                  <td><span class="src src-live">实时</span></td>
-                  <td>1.9s</td>
-                </tr>
-                <tr class="clickable">
-                  <td><div class="mini-shot" data-img="cabbage" title="点击查看截图"><span>🟣</span></div></td>
-                  <td>紫甘蓝 <span class="sub">约 1kg</span></td>
-                  <td>紫甘蓝 <span class="sub">约 1kg</span></td>
-                  <td><span class="tag tag-green">正确</span></td>
-                  <td>紫甘蓝 1kg/个</td>
-                  <td><span class="src src-cache">历史</span></td>
-                  <td>0.2s</td>
-                </tr>
-                <tr class="clickable">
-                  <td><div class="mini-shot" data-img="eggplant" title="点击查看截图"><span>🍆</span></div></td>
-                  <td>长茄子 <span class="sub">约 500g</span></td>
-                  <td>长茄子 <span class="sub">约 500g</span></td>
-                  <td><span class="tag tag-green">正确</span></td>
-                  <td>长茄子 500g起</td>
-                  <td><span class="src src-live">实时</span></td>
-                  <td>1.7s</td>
-                </tr>
-                <tr class="clickable">
-                  <td><div class="mini-shot" data-img="mushroom" title="点击查看截图"><span>🍄</span></div></td>
-                  <td>鲜香菇 <span class="sub">250g</span></td>
-                  <td>鲜香菇 <span class="sub">250g</span></td>
-                  <td><span class="tag tag-green">正确</span></td>
-                  <td>鲜香菇 250g 盒装</td>
-                  <td><span class="src src-live">实时</span></td>
-                  <td>2.1s</td>
-                </tr>
-                <tr class="clickable row-bad">
-                  <td><div class="mini-shot" data-img="ginger" title="点击查看截图"><span>🫚</span></div></td>
-                  <td>老姜 <span class="sub">带泥 · 500g</span></td>
-                  <td>生姜 <span class="sub">500g</span></td>
-                  <td><span class="tag tag-red">误绑</span></td>
-                  <td>生姜 500g</td>
-                  <td><span class="src src-live">实时</span></td>
-                  <td>1.8s</td>
-                </tr>
-                <tr class="clickable">
-                  <td><div class="mini-shot" data-img="babycabbage" title="点击查看截图"><span>🥬</span></div></td>
-                  <td>娃娃菜 <span class="sub">3 颗装</span></td>
-                  <td>娃娃菜 <span class="sub">3 颗装</span></td>
-                  <td><span class="tag tag-green">正确</span></td>
-                  <td>娃娃菜 3颗/袋</td>
-                  <td><span class="src src-live">实时</span></td>
-                  <td>1.5s</td>
-                </tr>
-                <tr class="clickable">
-                  <td><div class="mini-shot" data-img="yam" title="点击查看截图"><span>🍠</span></div></td>
-                  <td>铁棍山药 <span class="sub">精品 · 1kg</span></td>
-                  <td>铁棍山药 <span class="sub">精品 · 1kg</span></td>
-                  <td><span class="tag tag-green">正确</span></td>
-                  <td>铁棍山药 1kg 精品</td>
-                  <td><span class="src src-cache">历史</span></td>
-                  <td>0.2s</td>
-                </tr>
-                <tr class="clickable row-warn">
-                  <td><div class="mini-shot" data-img="greens" title="点击查看截图"><span>🌿</span></div></td>
-                  <td>小油菜 <span class="sub">约 300g</span></td>
-                  <td class="muted">—</td>
-                  <td><span class="tag tag-orange">未绑定</span></td>
-                  <td>上海青 300g</td>
-                  <td><span class="src src-live">实时</span></td>
-                  <td>1.7s</td>
-                </tr>
-                <tr class="clickable">
-                  <td><div class="mini-shot" data-img="scallion" title="点击查看截图"><span>🧅</span></div></td>
-                  <td>大葱 <span class="sub">约 500g</span></td>
-                  <td>大葱 <span class="sub">约 500g</span></td>
-                  <td><span class="tag tag-green">正确</span></td>
-                  <td>山东大葱 500g</td>
-                  <td><span class="src src-live">实时</span></td>
-                  <td>1.9s</td>
-                </tr>
-              </tbody>
+              <tbody id="detail-body"></tbody>
             </table>
           </div>
           <div class="table-foot">
-            <span>共 40 条 · 展示前 10 条</span>
+            <span>共 40 条 · 代表性展示 10 条</span>
             <span class="muted">识别标题、商品名与编号均为演示数据</span>
           </div>
         </div>
@@ -603,76 +456,83 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card matrix-card">
           <div class="card-head">
-            <h3>指标并排</h3>
-            <label class="switch">
-              <input type="checkbox" id="only-changed" checked>
-              <span>只看有变化</span>
-            </label>
+            <div>
+              <h3>版本 × 评测集</h3>
+              <p class="card-sub">单元格为档位准确率；每集 40 条，1 条 = 2.5pp。调参集成绩不能代表泛化水平。</p>
+            </div>
+            <span class="mini-tag">同字典 · 同 OCR · 同候选池</span>
           </div>
           <div class="table-wrap">
-            <table class="tbl">
+            <table class="tbl matrix-table">
               <thead>
-                <tr>
-                  <th>指标</th>
-                  <th>批次 A · crm-v8</th>
-                  <th>批次 B · crm-v9</th>
-                  <th>变化</th>
-                </tr>
+                <tr><th>评测集</th><th>v8</th><th>v9</th><th>变化</th><th>修正 / 回退</th><th>错 SKU：v8 → v9</th></tr>
               </thead>
-              <tbody>
-                <tr><td>档位准确率</td><td>72.5%</td><td><b>76.3%</b></td><td><span class="delta up">+3.8pp</span></td></tr>
-                <tr><td>SKU 准确率</td><td>77.5%</td><td><b>81.5%</b></td><td><span class="delta up">+4.0pp</span></td></tr>
-                <tr><td>绑定率</td><td>85.0%</td><td><b>88.7%</b></td><td><span class="delta up">+3.7pp</span></td></tr>
-                <tr><td>误绑数</td><td>6</td><td><b class="ok">3</b></td><td><span class="delta up">−3</span></td></tr>
-                <tr><td>平均耗时</td><td>1.8s</td><td>1.8s</td><td><span class="delta flat">持平</span></td></tr>
-              </tbody>
+              <tbody id="dataset-matrix-body"></tbody>
+              <tfoot id="dataset-matrix-foot"></tfoot>
             </table>
           </div>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <h3>判定有变化的样本</h3>
-            <span class="mini-tag" id="diff-count">4 条</span>
+            <h3>主对照集指标并排</h3>
+            <span class="mini-tag">华南 B 城 · 换城市留出集</span>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl" id="compare-metrics">
+              <thead>
+                <tr><th>指标</th><th>批次 A · crm-v8</th><th>批次 B · crm-v9</th><th>变化</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>逐条配对变化</h3>
+            <label class="switch">
+              <input type="checkbox" id="only-changed" checked>
+              <span>只看有变化</span>
+            </label>
+          </div>
+          <div class="change-summary">
+            <span><b class="ok-text" id="corrected-total">8</b> 条转正确</span>
+            <span><b class="bad-text" id="regressed-total">4</b> 条正确回退</span>
+            <span><b id="wrong-sku-total">3 → 2</b> 错 SKU 总数（v8 → v9）</span>
+            <span class="muted">五集合计；下表展示主对照集的代表性样本</span>
           </div>
           <div class="table-wrap">
             <table class="tbl">
               <thead>
-                <tr><th>期望商品</th><th>批次 A 判定</th><th>批次 B 判定</th><th>变化</th></tr>
+                <tr><th>期望商品</th><th>批次 A · v8</th><th>批次 B · v9</th><th>变化</th><th>归因</th></tr>
               </thead>
-              <tbody id="diff-body">
-                <tr>
-                  <td>老姜 <span class="sub">带泥 · 500g</span></td>
-                  <td><span class="tag tag-red">误绑 · 生姜</span></td>
-                  <td><span class="tag tag-green">正确</span></td>
-                  <td><span class="delta up">转正确</span></td>
-                </tr>
-                <tr>
-                  <td>小油菜 <span class="sub">约 300g</span></td>
-                  <td><span class="tag tag-orange">未绑定</span></td>
-                  <td><span class="tag tag-orange">未绑定</span></td>
-                  <td><span class="delta flat">无变化</span></td>
-                </tr>
-                <tr>
-                  <td>鲜香菇 <span class="sub">250g</span></td>
-                  <td><span class="tag tag-green">正确</span></td>
-                  <td><span class="tag tag-green">正确</span></td>
-                  <td><span class="delta flat">无变化</span></td>
-                </tr>
-                <tr>
-                  <td>大葱 <span class="sub">约 500g</span></td>
-                  <td><span class="tag tag-red">误绑 · 小葱</span></td>
-                  <td><span class="tag tag-green">正确</span></td>
-                  <td><span class="delta up">转正确</span></td>
-                </tr>
-              </tbody>
+              <tbody id="diff-body"></tbody>
             </table>
           </div>
           <div class="table-foot">
-            <span>缺样本不计入「有变化」</span>
-            <span class="muted">跨评测集无交集时，门禁直接拦截</span>
+            <span>缺样本不计入「有变化」；无交集时门禁直接拦截</span>
+            <span class="muted">全部为虚构演示样本，不代表真实公司记录</span>
+          </div>
+        </div>
+
+        <div class="card release-card">
+          <div class="card-head">
+            <h3>上线决策</h3>
+            <span class="tag tag-orange">建议：小范围灰度，不直接全量</span>
+          </div>
+          <div class="release-grid">
+            <div><span>收益证据</span><b>五集平均 +2.0pp；两个留出集均未下降；错 SKU 总数 3 → 2</b></div>
+            <div><span>风险证据</span><b>4 条历史正确样本回退；调参集 B 下降 2.5pp；规格档仍易错</b></div>
+            <div><span>样本限制</span><b>每集仅 40 条，单条 2.5pp；未做置信区间与顺序敏感性检验</b></div>
+            <div><span>发布边界</span><b>平台激活 ≠ 生产 App 已上线；端上仍需同步、灰度与线上监控</b></div>
+          </div>
+          <div class="gate-list release-gates">
+            <div class="gate-item"><span class="gate-badge">灰度前</span><span>复核 4 条回退与新增失败，补齐负样本、不可判断图和标注抽检</span></div>
+            <div class="gate-item"><span class="gate-badge">灰度中</span><span>按城市观察档位 / SKU 准确率、错 SKU、all-used、人工改派率与耗时</span></div>
+            <div class="gate-item"><span class="gate-badge">回滚线</span><span>错 SKU 或重点类目明显恶化即停止放量，切回 v8 并保留批次证据</span></div>
           </div>
         </div>
       </section>
@@ -691,10 +551,12 @@
             <table class="tbl">
               <thead><tr><th>指标</th><th>算法</th><th>怎么用</th></tr></thead>
               <tbody>
-                <tr><td><b>档位准确率</b></td><td>绑定到同一包装档 / 总样本</td><td>最严格，同 SKU 不同包规也算错</td></tr>
-                <tr><td><b>SKU 准确率</b></td><td>绑到同 SKU 任一档 / 总样本</td><td>看品类认没认对</td></tr>
-                <tr><td><b>绑定率</b></td><td>有绑定 / 总样本</td><td>引擎敢不敢绑</td></tr>
-                <tr><td><b>误绑数</b></td><td>绑定数 − 绑对同 SKU 数</td><td>最该盯的数，错绑比不绑更糟</td></tr>
+                <tr><td><b>档位准确率</b></td><td>绑定商品行与标注完全一致 / 总样本</td><td>最严格，同 SKU 不同包规也算错</td></tr>
+                <tr><td><b>SKU 准确率（含未绑定）</b></td><td>绑到同 SKU 任一包规档 / 总样本</td><td>拆分“品类没认出”和“规格没绑对”</td></tr>
+                <tr><td><b>绑定率</b></td><td>有绑定 / 总样本</td><td>引擎敢不敢绑，需与错 SKU 一起看</td></tr>
+                <tr><td><b>错 SKU 误绑数</b></td><td>绑定数 − 同 SKU 命中数</td><td>最该盯的数：可能把价格写到别的商品上</td></tr>
+                <tr><td><b>同 SKU 准确率（仅已绑定）</b></td><td>同 SKU 命中数 / 绑定数</td><td>不含未绑定，高不代表整体效果好</td></tr>
+                <tr><td><b>TP / FP / TN / FN</b></td><td>按“是否应绑定”的标注计算</td><td>全正样本集中，未完全绑对通常记 FN，不能与上述四象限混用</td></tr>
               </tbody>
             </table>
           </div>
@@ -721,9 +583,9 @@
         <div class="card">
           <div class="card-head"><h3>可比性门禁</h3></div>
           <div class="gate-list">
-            <div class="gate-item"><span class="gate-badge">strict</span><span>同评测集、同缓存策略、共同样本 ≥80%</span></div>
-            <div class="gate-item"><span class="gate-badge gate-warn">descriptive</span><span>样本有交集但条件不完全一致，只给并排描述</span></div>
-            <div class="gate-item"><span class="gate-badge gate-block">blocked</span><span>无交集或共同样本 &lt;80%，逐条差异为 null</span></div>
+            <div class="gate-item"><span class="gate-badge">strict</span><span>已完成、同指标范围、同评测集、同 OCR/缓存策略、共同样本 ≥80%；同引擎代码漂移需标记</span></div>
+            <div class="gate-item"><span class="gate-badge gate-warn">descriptive</span><span>样本有交集但缓存、imgTime、代码指纹等条件不完全一致，只作描述性参考</span></div>
+            <div class="gate-item"><span class="gate-badge gate-block">blocked</span><span>批次未完成、指标范围不同、无交集或共同样本 &lt;80%，不宣称逐条差异</span></div>
           </div>
         </div>
       </section>
@@ -767,7 +629,7 @@ export function locateTitle(blocks, dict) {
     <div class="modal-head">
       <h3 id="img-modal-title">市调截图</h3>
       <div class="modal-head-right">
-        <span class="mini-tag">示意截图 · 已脱敏</span>
+        <span class="mini-tag">虚构示意截图</span>
         <button class="modal-x" data-close>×</button>
       </div>
     </div>
@@ -778,6 +640,7 @@ export function locateTitle(blocks, dict) {
   </div>
 </div>
 
+<script src="demo-data.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

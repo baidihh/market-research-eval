@@ -2,6 +2,142 @@
 (function () {
   'use strict';
 
+  const DATA = window.DemoData;
+  if (!DATA) throw new Error('demo-data.js 未加载');
+  DATA.validate(DATA.datasets);
+  const RUN_DS = DATA.datasets.find(function (ds) { return ds.run; });
+  const V8 = DATA.metrics(RUN_DS, 'v8');
+  const V9 = DATA.metrics(RUN_DS, 'v9');
+  const ALL_V8 = DATA.aggregate(DATA.datasets, 'v8');
+  const ALL_V9 = DATA.aggregate(DATA.datasets, 'v9');
+
+  function esc(value) {
+    return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function deltaClass(value, inverse) {
+    if (!value) return 'flat';
+    const good = inverse ? value < 0 : value > 0;
+    return good ? 'up' : 'down';
+  }
+
+  function verdictTag(verdict, label) {
+    const cls = verdict === 'ok' ? 'tag-green' : verdict === 'bad' ? 'tag-red' : verdict === 'spec' ? 'tag-blue' : 'tag-orange';
+    return '<span class="tag ' + cls + '">' + esc(label) + '</span>';
+  }
+
+  /* ---------- 评测集卡片 ---------- */
+  const datasetCards = document.getElementById('dataset-cards');
+  if (datasetCards) {
+    datasetCards.innerHTML = DATA.datasets.map(function (ds, index) {
+      return '<article class="card ds-card' + (index === 0 ? ' active' : '') + '" data-ds="' + esc(ds.id) + '">' +
+        '<div class="ds-head"><span class="tag tag-' + esc(ds.tone) + '">' + esc(ds.kind) + '</span><span class="ds-ver">v1</span></div>' +
+        '<h3>' + esc(ds.name) + '</h3>' +
+        '<div class="ds-meta">' + esc(ds.date) + ' · ' + esc(ds.sampling) + '</div>' +
+        '<div class="ds-nums"><div><b>' + ds.total + '</b><span>商品</span></div><div><b>' + ds.total + '</b><span>图片</span></div><div><b>' + ds.total + '</b><span>标注对</span></div></div>' +
+        '<div class="ds-foot"><span class="frozen">● 已冻结</span><span>' + esc(ds.note) + '</span></div>' +
+      '</article>';
+    }).join('');
+  }
+
+  /* ---------- 五集矩阵与汇总 ---------- */
+  const matrixBody = document.getElementById('dataset-matrix-body');
+  if (matrixBody) {
+    matrixBody.innerHTML = DATA.datasets.map(function (ds) {
+      const a = DATA.metrics(ds, 'v8');
+      const b = DATA.metrics(ds, 'v9');
+      const delta = Math.round((b.exactRate - a.exactRate) * 10) / 10;
+      return '<tr>' +
+        '<td><b>' + esc(ds.short) + '</b><span class="sub">' + esc(ds.kind) + '</span></td>' +
+        '<td>' + DATA.rateText(a.exactRate) + '<span class="sub">' + a.exact + '/' + a.total + '</span></td>' +
+        '<td><b>' + DATA.rateText(b.exactRate) + '</b><span class="sub">' + b.exact + '/' + b.total + '</span></td>' +
+        '<td><span class="delta ' + deltaClass(delta) + '">' + DATA.deltaText(delta) + '</span></td>' +
+        '<td><span class="ok-text">+' + ds.corrected + '</span> / <span class="bad-text">−' + ds.regressed + '</span></td>' +
+        '<td>' + a.wrongSku + ' → <b>' + b.wrongSku + '</b></td>' +
+      '</tr>';
+    }).join('');
+
+    const avgDelta = Math.round((ALL_V9.exactRate - ALL_V8.exactRate) * 10) / 10;
+    document.getElementById('dataset-matrix-foot').innerHTML =
+      '<tr><td><b>五集合计 / 加权平均</b><span class="sub">200 个共同配对</span></td>' +
+      '<td>' + DATA.rateText(ALL_V8.exactRate) + '</td><td><b>' + DATA.rateText(ALL_V9.exactRate) + '</b></td>' +
+      '<td><span class="delta up">' + DATA.deltaText(avgDelta) + '</span></td>' +
+      '<td><span class="ok-text">+' + ALL_V9.corrected + '</span> / <span class="bad-text">−' + ALL_V9.regressed + '</span></td>' +
+      '<td>' + ALL_V8.wrongSku + ' → <b>' + ALL_V9.wrongSku + '</b></td></tr>';
+  }
+
+  /* ---------- 主对照集指标 ---------- */
+  const runMetrics = document.getElementById('run-metrics');
+  if (runMetrics) {
+    const cards = [
+      { label: '档位准确率', a: V8.exactRate, b: V9.exactRate, count: V9.exact + '/' + V9.total, inverse: false },
+      { label: 'SKU 准确率（含未绑定）', a: V8.skuRate, b: V9.skuRate, count: V9.skuExact + '/' + V9.total, inverse: false },
+      { label: '绑定率', a: V8.boundRate, b: V9.boundRate, count: V9.bound + '/' + V9.total, inverse: false },
+      { label: '错 SKU 误绑数', a: V8.wrongSku, b: V9.wrongSku, count: V9.wrongSku + ' 条', inverse: true, warn: true }
+    ];
+    runMetrics.innerHTML = cards.map(function (c) {
+      const isCount = c.label.indexOf('数') >= 0;
+      const delta = Math.round((c.b - c.a) * 10) / 10;
+      const deltaText = isCount ? (delta > 0 ? '+' : '') + delta + ' 条 vs v8' : DATA.deltaText(delta) + ' vs v8';
+      return '<div class="metric' + (c.warn ? ' metric-warn' : '') + '">' +
+        '<div class="metric-label">' + c.label + '</div>' +
+        '<div class="metric-value">' + (isCount ? c.b : DATA.rateText(c.b).replace('%', '<span>%</span>')) + (isCount ? '<span> 条</span>' : '') + '</div>' +
+        '<div class="metric-sub">' + c.count + '</div>' +
+        '<div class="metric-delta ' + deltaClass(delta, c.inverse) + '">' + deltaText + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  const compareMetrics = document.querySelector('#compare-metrics tbody');
+  if (compareMetrics) {
+    const rows = [
+      ['档位准确率', DATA.rateText(V8.exactRate), DATA.rateText(V9.exactRate), V9.exactRate - V8.exactRate, 'pp', false],
+      ['SKU 准确率（含未绑定）', DATA.rateText(V8.skuRate), DATA.rateText(V9.skuRate), V9.skuRate - V8.skuRate, 'pp', false],
+      ['绑定率', DATA.rateText(V8.boundRate), DATA.rateText(V9.boundRate), V9.boundRate - V8.boundRate, 'pp', false],
+      ['同 SKU 准确率（仅已绑定）', DATA.rateText(V8.sameSkuRate), DATA.rateText(V9.sameSkuRate), V9.sameSkuRate - V8.sameSkuRate, 'pp', false],
+      ['错 SKU 误绑数', V8.wrongSku + ' 条', V9.wrongSku + ' 条', V9.wrongSku - V8.wrongSku, ' 条', true],
+      ['同 SKU 错包规', V8.sameSkuWrongSpec + ' 条', V9.sameSkuWrongSpec + ' 条', V9.sameSkuWrongSpec - V8.sameSkuWrongSpec, ' 条', true],
+      ['应绑未绑', V8.unbound + ' 条', V9.unbound + ' 条', V9.unbound - V8.unbound, ' 条', true]
+    ];
+    compareMetrics.innerHTML = rows.map(function (r) {
+      const delta = Math.round(r[3] * 10) / 10;
+      const text = r[4] === 'pp' ? DATA.deltaText(delta) : (delta > 0 ? '+' : '') + delta + r[4];
+      return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td><b>' + r[2] + '</b></td><td><span class="delta ' + deltaClass(delta, r[5]) + '">' + text + '</span></td></tr>';
+    }).join('');
+  }
+
+  const rejectBars = document.getElementById('reject-bars');
+  if (rejectBars) {
+    const total = DATA.rejectionReasons.reduce(function (n, r) { return n + r.count; }, 0);
+    document.getElementById('reject-total').textContent = '未绑定 ' + total + ' 条';
+    rejectBars.innerHTML = DATA.rejectionReasons.map(function (r) {
+      const width = total ? Math.round(r.count / total * 100) : 0;
+      return '<div class="bar-row"><span class="bar-label">' + esc(r.label) + '</span><div class="bar-track"><div class="bar-fill bar-' + r.tone + '" style="width:' + width + '%"></div></div><b>' + r.count + '</b></div>';
+    }).join('');
+  }
+
+  const outcomeGrid = document.getElementById('outcome-grid');
+  if (outcomeGrid) {
+    const outcomes = [
+      { label: '完全正确', count: V9.exact, cls: 'ok', hint: '商品行与包规均一致' },
+      { label: '同 SKU · 错包规', count: V9.sameSkuWrongSpec, cls: 'spec', hint: '品类对，规格档错' },
+      { label: '错 SKU 误绑', count: V9.wrongSku, cls: 'bad', hint: '已绑定，但串了商品' },
+      { label: '应绑未绑', count: V9.unbound, cls: 'warn', hint: '阈值 / 并列 / 占用等' }
+    ];
+    outcomeGrid.innerHTML = outcomes.map(function (o) {
+      return '<div class="outcome ' + o.cls + '"><b>' + o.count + '</b><span>' + o.label + '</span><small>' + o.hint + '</small></div>';
+    }).join('');
+  }
+
+  const correctedTotal = document.getElementById('corrected-total');
+  const regressedTotal = document.getElementById('regressed-total');
+  if (correctedTotal) correctedTotal.textContent = ALL_V9.corrected;
+  if (regressedTotal) regressedTotal.textContent = ALL_V9.regressed;
+  const wrongSkuTotal = document.getElementById('wrong-sku-total');
+  if (wrongSkuTotal) wrongSkuTotal.textContent = ALL_V8.wrongSku + ' → ' + ALL_V9.wrongSku;
+
   /* ---------- 页签切换 ---------- */
   const navItems = Array.from(document.querySelectorAll('.nav-item'));
   const panels = Array.from(document.querySelectorAll('.panel'));
@@ -41,10 +177,9 @@
   });
 
   /* ---------- 评测集卡片选中 ---------- */
-  const dsCards = Array.from(document.querySelectorAll('.ds-card'));
-  dsCards.forEach(function (card) {
+  document.querySelectorAll('.ds-card').forEach(function (card) {
     card.addEventListener('click', function () {
-      dsCards.forEach(function (c) { c.classList.remove('active'); });
+      document.querySelectorAll('.ds-card').forEach(function (c) { c.classList.remove('active'); });
       card.classList.add('active');
     });
   });
@@ -98,8 +233,8 @@
       tags: ['精品', '产地直发'], sales: '3200+',
       ocr: '铁棍山药 1kg 精品',
       label: '铁棍山药 · 精品 · 1kg',
-      predicted: '铁棍山药 · 精品 · 1kg',
-      verdict: 'ok',
+      predicted: '铁棍山药 · 精品 · 500g',
+      verdict: 'spec',
       others: [['山药', '9.90', '🍠'], ['淮山', '11.50', '🍠']]
     },
     cabbage: {
@@ -117,8 +252,8 @@
       tags: ['当日达', '盒装'], sales: '1.1万+',
       ocr: '鲜香菇 250g 盒装',
       label: '鲜香菇 · 250g',
-      predicted: '鲜香菇 · 250g',
-      verdict: 'ok',
+      predicted: '—',
+      verdict: 'warn',
       others: [['干香菇', '9.80', '🍄'], ['金针菇', '3.50', '🍄']]
     },
     eggplant: {
@@ -136,8 +271,8 @@
       tags: ['带泥', '香辛'], sales: '4300+',
       ocr: '生姜 500g',
       label: '老姜 · 带泥 · 500g',
-      predicted: '生姜 · 500g',
-      verdict: 'bad',
+      predicted: '老姜 · 带泥 · 500g',
+      verdict: 'ok',
       others: [['大蒜', '5.50', '🧄'], ['小米辣', '7.20', '🌶️']]
     },
     babycabbage: {
@@ -154,8 +289,8 @@
       tags: ['当日达'], sales: '1.5万+',
       ocr: '上海青 300g',
       label: '小油菜 · 约300g',
-      predicted: '—',
-      verdict: 'warn',
+      predicted: '小油菜 · 约300g',
+      verdict: 'ok',
       others: [['菠菜', '4.50', '🌿'], ['茼蒿', '3.80', '🌿']]
     },
     scallion: {
@@ -172,7 +307,8 @@
   const VERDICT_TEXT = {
     ok:   { text: '正确', cls: 'verdict-ok' },
     bad:  { text: '误绑', cls: 'verdict-bad' },
-    warn: { text: '未绑定', cls: 'verdict-warn' }
+    warn: { text: '未绑定', cls: 'verdict-warn' },
+    spec: { text: '同 SKU · 错包规', cls: 'verdict-spec' }
   };
 
   function phoneRow(item, isMain, d) {
@@ -251,22 +387,30 @@
     if (imgKey) setTimeout(function () { openImage(imgKey); }, 0);
   } catch (e) { /* ignore */ }
 
-  /* ---------- 只看有变化 ---------- */
+  /* ---------- 逐条配对变化 ---------- */
   const onlyChanged = document.getElementById('only-changed');
   const diffBody = document.getElementById('diff-body');
-  const diffCount = document.getElementById('diff-count');
+
+  if (diffBody) {
+    diffBody.innerHTML = DATA.changes.map(function (c) {
+      const trend = c.v8.verdict === 'ok' && c.v9.verdict !== 'ok'
+        ? '<span class="delta down">正确回退</span>'
+        : c.v8.verdict !== 'ok' && c.v9.verdict === 'ok'
+          ? '<span class="delta up">转正确</span>'
+          : '<span class="delta flat">无变化</span>';
+      return '<tr data-changed="' + (c.changed ? '1' : '0') + '">' +
+        '<td>' + esc(c.expected) + '<span class="sub">' + esc(c.spec) + '</span></td>' +
+        '<td>' + verdictTag(c.v8.verdict, c.v8.label) + '</td>' +
+        '<td>' + verdictTag(c.v9.verdict, c.v9.label) + '</td>' +
+        '<td>' + trend + '</td><td class="cause-cell">' + esc(c.cause) + '</td></tr>';
+    }).join('');
+  }
 
   function applyChangedFilter() {
     if (!diffBody || !onlyChanged) return;
-    const checked = onlyChanged.checked;
-    let shown = 0;
     Array.from(diffBody.children).forEach(function (tr) {
-      const isFlat = !!tr.querySelector('.delta.flat');
-      const hide = checked && isFlat;
-      tr.style.display = hide ? 'none' : '';
-      if (!hide) shown += 1;
+      tr.style.display = onlyChanged.checked && tr.dataset.changed === '0' ? 'none' : '';
     });
-    if (diffCount) diffCount.textContent = shown + ' 条';
   }
 
   if (onlyChanged) {
@@ -325,31 +469,39 @@
     });
   }
 
-  /* ---------- 明细行展开（演示） ---------- */
-  document.querySelectorAll('.detail-tbl tbody tr.clickable').forEach(function (tr) {
-    tr.addEventListener('click', function (e) {
-      if (e.target.closest('a, .mini-shot')) return;
-      const next = tr.nextElementSibling;
-      if (next && next.classList.contains('expand-row')) {
-        next.remove();
-        return;
-      }
-      const expect = tr.children[1] ? tr.children[1].textContent.trim() : '';
-      const got = tr.children[2] ? tr.children[2].textContent.trim() : '';
-      const title = tr.children[4] ? tr.children[4].textContent.trim() : '';
+  /* ---------- 逐条明细：由数据生成，并展示匹配证据 ---------- */
+  const detailBody = document.getElementById('detail-body');
+  if (detailBody) {
+    detailBody.innerHTML = DATA.runSamples.map(function (s) {
+      const rowClass = s.verdict === 'bad' ? ' row-bad' : s.verdict === 'warn' ? ' row-warn' : s.verdict === 'spec' ? ' row-spec' : '';
+      const predicted = s.predicted === '—' ? '<span class="muted">—</span>' : esc(s.predicted);
+      return '<tr class="clickable' + rowClass + '" data-img-key="' + esc(s.img) + '">' +
+        '<td><div class="mini-shot" data-img="' + esc(s.img) + '" title="点击查看截图"><span>' + ({ cucumber: '🥒', lettuce: '🥬', cabbage: '🟣', eggplant: '🍆', mushroom: '🍄', ginger: '🫚', babycabbage: '🥬', yam: '🍠', greens: '🌿', scallion: '🧅' })[s.img] + '</span></div></td>' +
+        '<td>' + esc(s.expected) + '<span class="sub">' + esc(s.spec) + '</span></td>' +
+        '<td>' + predicted + '</td><td>' + verdictTag(s.verdict, s.label) + '</td>' +
+        '<td>' + esc(s.title) + '</td><td><span class="src src-cache">同一 OCR</span></td><td class="mono">快照</td></tr>';
+    }).join('');
 
-      const row = document.createElement('tr');
-      row.className = 'expand-row';
-      row.innerHTML =
-        '<td colspan="7">' +
-          '<div class="expand-box">' +
-            '<div><span class="muted">期望：</span>' + expect + '</div>' +
-            '<div><span class="muted">预测：</span>' + got + '</div>' +
-            '<div><span class="muted">识别标题：</span><b>' + title + '</b></div>' +
-            '<div><span class="muted">OCR 文字块：</span>已脱敏（演示不展示原始块）</div>' +
-          '</div>' +
-        '</td>';
-      tr.after(row);
+    detailBody.querySelectorAll('tr.clickable').forEach(function (tr) {
+      tr.addEventListener('click', function (e) {
+        if (e.target.closest('a, .mini-shot')) return;
+        const next = tr.nextElementSibling;
+        if (next && next.classList.contains('expand-row')) {
+          next.remove();
+          return;
+        }
+        const sample = DATA.runSamples.find(function (s) { return s.img === tr.dataset.imgKey; });
+        const row = document.createElement('tr');
+        row.className = 'expand-row';
+        row.innerHTML = '<td colspan="7"><div class="expand-box">' +
+          '<div><span class="muted">期望：</span>' + esc(sample.expected + ' · ' + sample.spec) + '</div>' +
+          '<div><span class="muted">预测：</span>' + esc(sample.predicted) + '</div>' +
+          '<div><span class="muted">标题 / 决策：</span><b>' + esc(sample.title) + '</b> · ' + esc(sample.reason) + '</div>' +
+          '<div><span class="muted">Top1 分数 / 领先分：</span>' + sample.score + ' / ' + sample.lead + '（演示值，跨版本不可直接比较绝对分）</div>' +
+          '<div><span class="muted">证据链：</span>OCR 文字块 → 标题定位 → 候选召回 → 名称/别名/规格打分 → 阈值与领先度 → 候选占用 → 判定</div>' +
+        '</div></td>';
+        tr.after(row);
+      });
     });
-  });
+  }
 })();
